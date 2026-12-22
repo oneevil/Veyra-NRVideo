@@ -719,6 +719,19 @@ Rectangle {
         id: ccMenu
         aboveLimit: bar.menuBottomLimit
         title: qsTr("字幕")
+        // As the 专业 page's menu: a capture card has no tracks, only the voice reading its subtitles.
+        readonly property var voiceOver: veyra.liveTranslation ? veyra.liveTranslation.voice : null
+        // The voice speaks only what live translation reads: switching it on here starts the
+        // reading too, and opens the settings when something is still missing (the voice not
+        // downloaded, the picture's text not chosen as the source, the reading refused).
+        function toggleVoice() {
+            const reading = veyra.liveTranslation
+            if (voiceOver.enabled) { voiceOver.enabled = false; return }
+            voiceOver.enabled = true
+            if (!reading.enabled) reading.enabled = true
+            if (!voiceOver.installed || !reading.enabled || (veyra.isCapture && reading.recognitionSource !== 2))
+                bar.requestDialog("translation")
+        }
         items: (veyra.isCapture ? [] : [{ label: qsTr("关闭", "off"), checked: veyra.subtitlePrimary < 0, track: -1 }]
             .concat(veyra.subtitleTracks.map(t => ({ label: t.label, note: t.note, track: t.index,
                                                      disabled: !t.usable, checked: t.index === veyra.subtitlePrimary })))
@@ -726,10 +739,12 @@ Rectangle {
                      { sep: true }]))
             .concat([{ label: qsTr("游戏字幕增强"), note: veyra.gameSubStatus || veyra.gameSubDatabaseName,
                          checked: veyra.gameSubEnabled === true, act: "gamesub" },
-                     { label: qsTr("字幕设置…"), note: qsTr("字体、字号、描边、位置、延时"), icon: "type", act: "dlg" },
-                     { label: qsTr("实时翻译设置…"), note: qsTr("语音 / 画面文字实时翻译"), icon: "type", act: "translation" }])
+                     { label: qsTr("字幕设置…"), note: qsTr("字体、字号、描边、位置、延时"), icon: "type", act: "dlg" }])
+            .concat(voiceOver ? [{ label: qsTr("朗读译文"), icon: "vol", checked: voiceOver.enabled, act: "voice" }] : [])
+            .concat([{ label: qsTr("实时翻译设置…"), note: qsTr("语音 / 画面文字实时翻译"), icon: "type", act: "translation" }])
         onPicked: (i, o) => {
-            if (o.act === "load") veyra.loadSubtitleDialog()
+            if (o.act === "voice") toggleVoice()
+            else if (o.act === "load") veyra.loadSubtitleDialog()
             else if (o.act === "gamesub") veyra.gameSubEnabled = !veyra.gameSubEnabled
             else if (o.act === "dlg") bar.requestDialog("subtitle")
             else if (o.act === "translation") bar.requestDialog("translation")

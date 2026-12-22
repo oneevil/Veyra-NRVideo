@@ -1365,6 +1365,8 @@ public:
     Q_INVOKABLE bool setMaskFeather(bool hud,double pixels);
     Q_INVOKABLE bool removeMaskRegion(bool hud,int index);
     Q_INVOKABLE bool clearMaskRegions(bool hud);
+    // Live translation: the area read for on-screen text, drawn on the picture like a mask region.
+    Q_INVOKABLE bool beginTranslationRegionDraw();
     Q_INVOKABLE bool setStabilizerParameter(int index,const QString& key,double value);
     Q_INVOKABLE bool setProtectionRegion(double left, double top, double right, double bottom, double feather);
     bool colorEnabled() const;
